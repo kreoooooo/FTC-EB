@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+
+
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.controllers.Controller;
@@ -9,6 +11,12 @@ import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.OctoQuadConfig;
 import com.qualcomm.hardware.digitalchickenlabs.OctoQuad;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
+
+import org.firstinspires.ftc.teamcode.utilities.PIDController;
+import org.firstinspires.ftc.teamcode.utilities.SimpleMotorFeedforward;
+
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 /**
@@ -21,39 +29,42 @@ public final class RobotConstants {
 
     @Config
     public static class Hardware {
-        public static String SHOOTER_LEFT = "shooterLeft";
-        public static String SHOOTER_RIGHT = "shooterRight";
-        public static String TURRET_LEFT = "turret1";
-        public static String TURRET_RIGHT = "turret2";
-        public static String TURRET_ANALOG_ENCODER = "turretAbs";
-        public static String INTAKE_LEFT = "intake1";
-        public static String INTAKE_RIGHT = "intake2";
-        public static String LATCH = "latch";
-        public static String DESCORER = "descorer";
-        public static boolean SHOOTER_LEFT_REVERSED = true;
-        public static boolean SHOOTER_RIGHT_REVERSED = false;
-        public static boolean TURRET_LEFT_REVERSED = true;
-        public static boolean TURRET_RIGHT_REVERSED = true;
-        public static boolean INTAKE_LEFT_REVERSED = false;
-        public static boolean INTAKE_RIGHT_REVERSED = true;
-        public static boolean DESCORER_REVERSED = true;
+        public static String SHOOTER = "shooter";
+
+
+
+
+
+        public static String INTAKE = "intake";
+
+        public static String leftRamp = "ramp1";
+        public static String rightRamp = "ramp2";
+        public static boolean SHOOTER_REVERSED = true;
+
+
+
+
+        public static boolean INTAKE_REVERSED = true;
+        public static boolean RAMP_REVERSED = true;
     }
 
     @Config
     public static class IntakeTuning {
         public static double SLOW_INGEST_MULTIPLIER = 0.4;
-        public static double INTAKE_LATCH_DELAY = 150.0; // milliseconds
-        public static double INGEST_MOTOR_SPEED = 1.0;
-        public static double DISCARD_MOTOR_SPEED = -1.0;
-        public static double INTAKE_LATCH_OPEN_POSITION = 0.0;
-        public static double INTAKE_LATCH_CLOSE_POSITON = 0.0;
+
+        public static double IN_MOTOR_SPEED = 1.0;
+        public static double OUT_MOTOR_SPEED = -1.0;
+        public static double RAMP_LEFT_DOWN_POS = 1.0;
+        public static double RAMP_RIGHT_DOWN_POS = 1.0;
+        public static double RAMP_LEFT_POLLEN_POS = 1.0;
+        public static double RAMP_RIGHT_POLLEN_POS = 0.5;
+        public static double RAMP_LEFT_UP_POS = 1.0;
+        public static double RAMP_RIGHT_UP_POS = 1.0;
+
+
     }
 
-    @Config
-    public static class DescorerTuning {
-        public static double DEPLOY_POSITION = 0.42;
-        public static double STORE_POSITION = 0.0;
-    }
+
 
     @Config
     public static class TeleOpTuning {
@@ -73,47 +84,72 @@ public final class RobotConstants {
 
     @Config
     public static class ShooterTuning {
-        // Rows are {distance in feet, flywheel velocity in ticks/second}, in increasing distance order.
-        // Placeholder velocities: replace with measured values, then reinitialize to rebuild interpolation.
-        public static double[][] DISTANCE_VELOCITY_POINTS = {
-                {0, 0}, {1, 0}, {2, 0}, {3, 0},
-                {4, 0}, {5, 0}, {6, 0}, {7, 0},
-                {8, 0}, {9, 0}, {10, 0}, {11, 0},
-                {12, 0}, {13, 0}, {14, 0}, {15, 0}
-        };
-        public static int VELOCITY_FILTER_SAMPLES = 3;
-        public static double MIN_SHOT_DISTANCE_FT = 0.0;
-        public static double MAX_SHOT_DISTANCE_FT = 15.0;
-        // Enable to apply Dashboard PID/tolerance edits each loop.
-        public static boolean tuning = false;
-        public static double IDLE_POWER = 0.3;
-        public static double TELEOP_VELOCITY_TICKS = 1500.0;
-        public static double kV = 0.00042;
-        public static double kP = 0.005;
-        public static double kI = -0.005;
-        public static double kD = -0.00038;
-        public static double VELOCITY_TOLERANCE = 0.0;
-        // Use full power until the flywheel is this close to target, then let PID finish.
-        public static double BANG_BANG_THRESHOLD_TICKS = 80.0;
-        public static double SHOT_OFFSET = 0.0;
+        PIDController pidc = new PIDController(0, 0, 0);
+        SimpleMotorFeedforward ff = new SimpleMotorFeedforward(0, 0, 0);
+
+        public double kP = 0.007;
+        public double kI = 0.0;
+        public double kD = 0.0;
+        public double kS = 0.00;
+        public double kV = 0.000;
+        public double kA = 0.0;
+        public double RPM = 0.0;
+
+        public static int TICKS_PER_REV = 28;
+        public static double VEL_SCALE = 1.;
+        public static double TARGET_RPM = 1700.;
+
+        public void setPID() {
+            pidc.setPID(kP, kI, kD);
+        }
+        public void setFF() {
+            ff.setKs(kS);
+            ff.setKv(kV);
+            ff.setKa(kA);
+        }
+
+        public void setRPM() {
+            double TARGET_VEL = RPM * TICKS_PER_REV * VEL_SCALE / 60;
+            pidc.setSetpoint(TARGET_VEL);
+            double feedback = pidc.calculate(robot.get().shooterMotor.getVelocity());
+            double feedfw = ff.calculate(TARGET_VEL);
+            robot.get().shooterMotor.setVelocity(pidc.clamp(feedfw+feedback,-1.,1.));
+        }
+        public double[] getVels() {
+            double[] vals = {0.,0.,0.,0.};
+            vals[0] = robot.get().shooterMotor.getVelocity();
+            vals[2] = robot.get().shooterMotor.getCurrent(CurrentUnit.AMPS);
+            return vals;
+        }
+        public double[] getOuts() {
+            double[] vals = {0.,0.,0.,0.};
+            double TARGET_VEL = RPM * TICKS_PER_REV * VEL_SCALE / 60;
+            pidc.setSetpoint(TARGET_VEL);
+            vals[0] = pidc.calculate(robot.get().shooterMotor.getVelocity());
+            vals[1] = ff.calculate(TARGET_VEL);
+            vals[2] = vals[0]+vals[1];
+            vals[3] = TARGET_VEL;
+            return vals;
+        }
     }
 
-    @Config
-    public static class TurretTuning {
-        // Enable to apply Dashboard PID/tolerance edits each loop.
-        public static boolean tuning = false;
-        public static double kS = 0;
-        public static double kP = 0.0155000067;
-        public static double kI = 0.0;
-        public static double kD = 0.0003;
-        public static double ANGULAR_VELOCITY_FEEDFORWARD = 0.0; // turret output per rad/s of robot rotation
-        public static double GEAR_RATIO = 1; // encoder-shaft rotations per turret rotation
-        public static double ENCODER_PPR = 4000.0;
-        public static double TURRET_ENCODER_CPR = ENCODER_PPR * GEAR_RATIO; // Configure for the new encoder and gearing.
-        public static double TURRET_MAX_ANGLE = 90; // deg
-        public static double TURRET_PID_TOLERANCE = 0.0; //deg
-        public static double TURRET_SAFE_ZONE = 170;
-    }
+        @Config
+        public static class TurretTuning {
+            // Enable to apply Dashboard PID/tolerance edits each loop.
+            public static boolean tuning = false;
+            public static double kS = 0;
+            public static double kP = 0.0155000067;
+            public static double kI = 0.0;
+            public static double kD = 0.0003;
+            public static double ANGULAR_VELOCITY_FEEDFORWARD = 0.0; // turret output per rad/s of robot rotation
+            public static double GEAR_RATIO = 1; // encoder-shaft rotations per turret rotation
+            public static double ENCODER_PPR = 4000.0;
+            public static double TURRET_ENCODER_CPR = ENCODER_PPR * GEAR_RATIO; // Configure for the new encoder and gearing.
+            public static double TURRET_MAX_ANGLE = 90; // deg
+            public static double TURRET_PID_TOLERANCE = 0.0; //deg
+            public static double TURRET_SAFE_ZONE = 170;
+        }
+
 
     @Config
     public static class Aiming {

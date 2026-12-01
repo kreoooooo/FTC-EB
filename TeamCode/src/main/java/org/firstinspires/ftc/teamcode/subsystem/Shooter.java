@@ -1,14 +1,12 @@
 package org.firstinspires.ftc.teamcode.subsystem;
 
-import static org.firstinspires.ftc.teamcode.RobotConstants.ShooterTuning.*;
-
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
-import org.firstinspires.ftc.teamcode.robot.Ashwing;
+import org.firstinspires.ftc.teamcode.robot;
 import org.firstinspires.ftc.teamcode.utilities.RunningAverageFilter;
 import org.firstinspires.ftc.teamcode.utilities.SubsystemLooptimeAverager;
 
@@ -28,7 +26,7 @@ public class Shooter extends SubsystemBase {
     public static double currentVelo = 0;
 
     private final PIDFController flywheelVelocityPID = new PIDFController(kP, kI, kD, 0);
-    private final Ashwing robot = Ashwing.get();
+    private final robot robot = org.firstinspires.ftc.teamcode.robot.get();
 
     private final SubsystemLooptimeAverager averager = new SubsystemLooptimeAverager();
 

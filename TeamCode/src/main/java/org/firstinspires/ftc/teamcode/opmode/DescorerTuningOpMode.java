@@ -11,8 +11,6 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
-import org.firstinspires.ftc.teamcode.subsystem.Descorer;
-
 @Config
 @TeleOp(name = "Tune: Descorer", group = "Tuning")
 public class DescorerTuningOpMode extends OpMode {

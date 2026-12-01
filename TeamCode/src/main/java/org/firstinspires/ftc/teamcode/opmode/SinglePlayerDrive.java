@@ -10,9 +10,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
@@ -21,8 +19,8 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 import org.firstinspires.ftc.teamcode.cmd.Commandlet;
-import org.firstinspires.ftc.teamcode.robot.Ashwing;
-import org.firstinspires.ftc.teamcode.subsystem.Descorer;
+import org.firstinspires.ftc.teamcode.robot;
+import org.firstinspires.ftc.teamcode.subsystem.Ramp;
 import org.firstinspires.ftc.teamcode.subsystem.Intake;
 import org.firstinspires.ftc.teamcode.subsystem.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystem.Turret;
@@ -30,7 +28,7 @@ import org.firstinspires.ftc.teamcode.subsystem.Turret;
 /** Single-driver controls adapted from DECODE. */
 @TeleOp(name = "TeleOp", group = "Ashwing")
 public class SinglePlayerDrive extends OpMode {
-    private Ashwing robot;
+    private robot robot;
     private FtcDashboard dashboard;
     private Command shootCommand;
     private PIDFController headingController;
@@ -41,7 +39,7 @@ public class SinglePlayerDrive extends OpMode {
         Pose startingPose = USE_LAST_POSE ? MecanumDrive.lastPose
                 : new Pose(START_X, START_Y, Math.toRadians(START_HEADING_DEG));
         dashboard = FtcDashboard.getInstance();
-        robot = Ashwing.get().init(Ashwing.Mode.TELEOP, startingPose, hardwareMap,
+        robot = org.firstinspires.ftc.teamcode.robot.get().init(org.firstinspires.ftc.teamcode.robot.Mode.TELEOP, startingPose, hardwareMap,
                 new MultipleTelemetry(telemetry, dashboard.getTelemetry()));
         headingController = new PIDFController(HEADING_kP, HEADING_kI, HEADING_kD, 0);
         headingLock = false;
@@ -59,9 +57,9 @@ public class SinglePlayerDrive extends OpMode {
             headingController.reset();
         }));
         controls.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
-                run(() -> robot.descorer.setMode(Descorer.Mode.DEPLOY)));
+                run(() -> robot.descorer.setMode(Ramp.Mode.DEPLOY)));
         controls.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
-                run(() -> robot.descorer.setMode(Descorer.Mode.STORE)));
+                run(() -> robot.descorer.setMode(Ramp.Mode.STORE)));
         controls.getGamepadButton(GamepadKeys.Button.X)
                .whenPressed(run(() -> Commandlet.updateIntake(gamepad1.x, gamepad1.b, gamepad1.a, shootCommand.isScheduled()))).whenReleased(run(() -> Commandlet.updateIntake(gamepad1.x, gamepad1.b, gamepad1.a, shootCommand.isScheduled())));
         controls.getGamepadButton(GamepadKeys.Button.B)
@@ -76,7 +74,7 @@ public class SinglePlayerDrive extends OpMode {
         robot.hubs.clearCache();
         robot.turretEncoder.offset = RobotConstants.Sensors.TURRET_ENCODER_OFFSET;
         robot.turret.loadAngle(robot.turretEncoder.getCurrentPosition());
-        robot.flightRecorder.addData("Alliance", Ashwing.alliance);
+        robot.flightRecorder.addData("Alliance", org.firstinspires.ftc.teamcode.robot.alliance);
         robot.flightRecorder.addData("Starting pose", robot.drive.getPose());
         robot.flightRecorder.addData("Turret angle (deg)", Turret.getLastAngle());
         robot.flightRecorder.update();
@@ -105,7 +103,7 @@ public class SinglePlayerDrive extends OpMode {
 
     private void sendFieldPacket() {
         Pose pose = robot.drive.getPose();
-        Pose target = MecanumDrive.selectHiveTarget(pose, Ashwing.alliance);
+        Pose target = MecanumDrive.selectHiveTarget(pose, org.firstinspires.ftc.teamcode.robot.alliance);
 
         
         // Dashboard's field frame is centered at (0, 0); Pedro's origin is (0, 0)

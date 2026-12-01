@@ -2,10 +2,10 @@ package org.firstinspires.ftc.teamcode.cmd;
 
 import com.seattlesolvers.solverslib.command.CommandBase;
 
-import org.firstinspires.ftc.teamcode.robot.Ashwing;
+import org.firstinspires.ftc.teamcode.robot;
 
 public class SetShooter extends CommandBase {
-    Ashwing robot = Ashwing.get();
+    robot robot = org.firstinspires.ftc.teamcode.robot.get();
     double targetVelocity = 0.0;
 
     public SetShooter(double targetVelocity) {

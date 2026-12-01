@@ -5,7 +5,7 @@ import static org.firstinspires.ftc.teamcode.RobotConstants.IntakeTuning.*;
 import com.acmerobotics.dashboard.config.Config;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
-import org.firstinspires.ftc.teamcode.robot.Ashwing;
+import org.firstinspires.ftc.teamcode.robot;
 import org.firstinspires.ftc.teamcode.utilities.SubsystemLooptimeAverager;
 
 @Config
@@ -13,9 +13,9 @@ public class Intake extends SubsystemBase {
     private final SubsystemLooptimeAverager averager = new SubsystemLooptimeAverager();
 
     public enum Mode {
-        INGEST,
-        SLOW_INGEST,
-        DISCARD,
+        IN,
+        SLOW,
+        OUT,
         OFF
     }
 
@@ -24,7 +24,7 @@ public class Intake extends SubsystemBase {
     public static double intakeLatchTargetPos = INTAKE_LATCH_OPEN_POSITION;
 
     private void setMotorPower(double power) {
-        Ashwing robot = Ashwing.get();
+        robot robot = org.firstinspires.ftc.teamcode.robot.get();
         robot.intakeLeft.set(power);
         robot.intakeRight.set(power);
     }
@@ -40,7 +40,7 @@ public class Intake extends SubsystemBase {
     @Override
     public void periodic() {
         averager.mark();
-        Ashwing robot = Ashwing.get();
+        robot robot = org.firstinspires.ftc.teamcode.robot.get();
         // update latch
         robot.latchServo.set(intakeLatchTargetPos);
 

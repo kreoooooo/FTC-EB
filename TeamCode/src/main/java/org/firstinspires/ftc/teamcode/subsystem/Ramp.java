@@ -5,10 +5,10 @@ import static org.firstinspires.ftc.teamcode.RobotConstants.DescorerTuning.STORE
 
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
-import org.firstinspires.ftc.teamcode.robot.Ashwing;
+import org.firstinspires.ftc.teamcode.robot;
 import org.firstinspires.ftc.teamcode.utilities.SubsystemLooptimeAverager;
 
-public class Descorer extends SubsystemBase {
+public class Ramp extends SubsystemBase {
     private final SubsystemLooptimeAverager averager = new SubsystemLooptimeAverager();
 
     public enum Mode {
@@ -19,7 +19,7 @@ public class Descorer extends SubsystemBase {
     public static Mode mode = Mode.STORE;
 
     public void setMode(Mode mode) {
-        Descorer.mode = mode;
+        Ramp.mode = mode;
     }
 
     public double getAverageLoopMs() {
@@ -30,8 +30,9 @@ public class Descorer extends SubsystemBase {
     public void periodic() {
         averager.mark();
         double position = mode == Mode.DEPLOY ? DEPLOY_POSITION : STORE_POSITION;
-        Ashwing robot = Ashwing.get();
-        robot.descorerServo.set(position);
+        robot robot = org.firstinspires.ftc.teamcode.robot.get();
+        robot.rampLeft.set(position);
+        robot.rampRight.set(position);
         robot.flightRecorder.addLine("<b>Descorer</b>");
         robot.flightRecorder.addData("Descorer mode", mode);
         robot.flightRecorder.addData("Descorer commanded position", position);

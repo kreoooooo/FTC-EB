@@ -1,37 +1,35 @@
-package org.firstinspires.ftc.teamcode.robot;
+package org.firstinspires.ftc.teamcode;
 
-import static org.firstinspires.ftc.teamcode.RobotConstants.Sensors.*;
-import static org.firstinspires.ftc.teamcode.RobotConstants.Hardware.*;
 
-import com.acmerobotics.dashboard.config.Config;
+import static org.firstinspires.ftc.teamcode.RobotConstants.Sensors.BATTERY_FILTER_SAMPLES;
+import static org.firstinspires.ftc.teamcode.RobotConstants.Sensors.IDEAL_VOLTAGE;
+
+
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
-import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.device.AbsoluteAnalogEncoder;
 import org.firstinspires.ftc.teamcode.subsystem.Hubs;
 import org.firstinspires.ftc.teamcode.subsystem.Intake;
-import org.firstinspires.ftc.teamcode.subsystem.Descorer;
+import org.firstinspires.ftc.teamcode.subsystem.Ramp;
 import org.firstinspires.ftc.teamcode.subsystem.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystem.Shooter;
-import org.firstinspires.ftc.teamcode.subsystem.Turret;
+
 import org.firstinspires.ftc.teamcode.utilities.BasicFilter;
 import org.firstinspires.ftc.teamcode.utilities.RunningAverageFilter;
 
 import java.util.List;
 
-@Config
-public class Ashwing {
-    private static final Ashwing inst = new Ashwing();
+
+public class robot {
+    public MotorEx shooterMotor;
+    private static final robot inst = new robot();
 
     public enum Mode {
         AUTO,
@@ -46,19 +44,18 @@ public class Ashwing {
     public static Alliance alliance = Alliance.BLUE;
     public static Mode mode = Mode.AUTO;
 
-    // hardware (besides dt, managed by pedro)
-    public MotorEx shooterLeft, shooterRight;
-    public CRServo turretLeft, turretRight;
-    // Read only: this motor port supplies quadrature ticks, not turret actuation.
-    public DcMotorEx turretQuadratureEncoder;
-    public MotorEx intakeLeft, intakeRight;
-    public ServoEx latchServo;
-    public ServoEx descorerServo;
+
+
+
+
+    public MotorEx intakeMotor;
+
+    public ServoEx rampLeft, rampRight;
 
     // sensors
     public VoltageSensor batterySensor;
     private final BasicFilter batteryFilter = new RunningAverageFilter(BATTERY_FILTER_SAMPLES);
-    public AbsoluteAnalogEncoder turretEncoder;
+
 
     // hubs
     public List<LynxModule> lynxModules;
@@ -69,24 +66,23 @@ public class Ashwing {
     public MecanumDrive drive;
     public Shooter shooter;
     public Intake intake;
-    public Descorer descorer;
-    public Turret turret;
+    public Ramp ramp;
 
     // for writing logs
     public MultipleTelemetry flightRecorder;
 
     // for feedforward
     private double lastMeasuredVoltage = IDEAL_VOLTAGE;
-    private boolean turretTuningOnly;
 
-    public static Ashwing get() {
+
+    public static robot get() {
         return inst;
     }
 
-    private Ashwing() {}
+    private robot() {}
 
     public void reset() {
-        Turret.targetPower = 0.0;
+        /*Turret.targetPower = 0.0;
         turret.setMode(Turret.Mode.RAW);
         Turret.mode = Turret.Mode.RAW;
         Turret.lastMode = Turret.Mode.RAW;
@@ -95,29 +91,31 @@ public class Ashwing {
         if (!turretTuningOnly) {
             intake.setMode(Intake.Mode.OFF);
             intake.closeLatch();
-            descorer.setMode(Descorer.Mode.STORE);
+            descorer.setMode(Ramp.Mode.STORE);
             shooter.setPower(0.0);
         }
+
+         */
     }
 
-    public Ashwing init(Mode mode, Pose pose, HardwareMap map, Telemetry t) {
+    public robot init(Mode mode, Pose pose, HardwareMap map, Telemetry t) {
         return init(mode, pose, map, t, false);
     }
 
-    public Ashwing init(Mode mode, Pose pose, HardwareMap map, Telemetry t,
-                        boolean turretTuningOnly) {
-        this.turretTuningOnly = turretTuningOnly;
+    public robot init(Mode mode, Pose pose, HardwareMap map, Telemetry t,
+                      boolean turretTuningOnly) {
+        //this.turretTuningOnly = turretTuningOnly;
         CommandScheduler.getInstance().reset();
         batteryFilter.reset();
 
-        Ashwing.mode = mode;
+        robot.mode = mode;
         hardwareMap = map;
         lynxModules = map.getAll(LynxModule.class);
         lynxModules.forEach(x -> {
             x.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         });
 
-        turretEncoder = new AbsoluteAnalogEncoder(hardwareMap, TURRET_ANALOG_ENCODER, TURRET_ENCODER_OFFSET);
+        /*turretEncoder = new AbsoluteAnalogEncoder(hardwareMap, TURRET_ANALOG_ENCODER, TURRET_ENCODER_OFFSET);
         turretQuadratureEncoder = map.get(DcMotorEx.class, TURRET_QUADRATURE_MOTOR_NAME);
         // The encoder socket may belong to a drive motor. loadAngle() supplies
         // a software zero without changing that motor's power or run mode.
@@ -128,13 +126,15 @@ public class Ashwing {
         turretLeft.setInverted(TURRET_LEFT_REVERSED);
         turretRight.setInverted(TURRET_RIGHT_REVERSED);
 
+         */
+
         t.setDisplayFormat(Telemetry.DisplayFormat.HTML);
         flightRecorder = new MultipleTelemetry(t);
         hubs = new Hubs();
 
         lastMeasuredVoltage = IDEAL_VOLTAGE;
 
-        if (!turretTuningOnly) {
+        /*if (!turretTuningOnly) {
             batterySensor = map.getAll(VoltageSensor.class).iterator().next();
             lastMeasuredVoltage = batterySensor.getVoltage();
             batteryFilter.updateValue(IDEAL_VOLTAGE / Math.max(lastMeasuredVoltage, MIN_FEEDFORWARD_VOLTAGE));
@@ -160,11 +160,13 @@ public class Ashwing {
             drive = new MecanumDrive(map, pose);
             shooter = new Shooter();
             intake = new Intake();
-            descorer = new Descorer();
+            descorer = new Ramp();
         }
+
+         */
         // SolversLib runs subsystem periodic methods in registration order.
         // Register the turret after the drive so tracking uses this loop's pose.
-        turret = new Turret();
+        //turret = new Turret();
         reset();
         return inst;
     }
@@ -180,7 +182,7 @@ public class Ashwing {
     public void endLoop() {
         // Clear before any scheduler subsystem reads; subsystem iteration order is unspecified.
         hubs.clearCache();
-        if (!turretTuningOnly) {
+       /* if (!turretTuningOnly) {
             flightRecorder.addData("Alliance", alliance.toString());
             lastMeasuredVoltage = batterySensor.getVoltage();
             flightRecorder.addData("Battery (V)", lastMeasuredVoltage);
@@ -203,6 +205,8 @@ public class Ashwing {
         }
         flightRecorder.addData("Turret average (ms)", turret.getAverageLoopMs());
         flightRecorder.update();
+
+        */
 
     }
 }

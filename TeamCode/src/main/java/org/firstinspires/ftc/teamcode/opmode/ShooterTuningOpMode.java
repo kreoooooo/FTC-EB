@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.RobotConstants;
-import org.firstinspires.ftc.teamcode.robot.Ashwing;
+import org.firstinspires.ftc.teamcode.robot;
 import org.firstinspires.ftc.teamcode.subsystem.Intake;
 import org.firstinspires.ftc.teamcode.subsystem.Shooter;
 
@@ -20,11 +20,11 @@ public class ShooterTuningOpMode extends OpMode {
     /** Flywheel encoder ticks per second; editable in FTC Dashboard while running. */
     public static double TARGET_VELOCITY = 0.0;
 
-    private Ashwing robot;
+    private robot robot;
 
     @Override
     public void init() {
-        robot = Ashwing.get().init(Ashwing.Mode.TELEOP, Pose.zero(), hardwareMap,
+        robot = org.firstinspires.ftc.teamcode.robot.get().init(org.firstinspires.ftc.teamcode.robot.Mode.TELEOP, Pose.zero(), hardwareMap,
                 new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry()));
         RobotConstants.ShooterTuning.tuning = true;
         robot.flightRecorder.addLine("<b>Shooter tuning</b>");

@@ -12,7 +12,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.RobotConstants;
-import org.firstinspires.ftc.teamcode.robot.Ashwing;
+import org.firstinspires.ftc.teamcode.robot;
 import org.firstinspires.ftc.teamcode.subsystem.Intake;
 
 import java.util.function.BooleanSupplier;
@@ -22,7 +22,7 @@ Static class containing commonly used commands
  */
 @Config
 public class Commandlet {
-    private static final Ashwing robot = Ashwing.get();
+    private static final robot robot = org.firstinspires.ftc.teamcode.robot.get();
     public static long TRANSFER_DELAY = 2400;
 
     public static Command If(Command toRunTrue, Command toRunFalse, BooleanSupplier b) {
@@ -66,7 +66,7 @@ public class Commandlet {
                 waitFor(TRANSFER_DELAY),
                 intakeSet(Intake.Mode.OFF),
                 // turn off after doing everything
-                run(() -> Ashwing.get().shooter.setIdle()),
+                run(() -> org.firstinspires.ftc.teamcode.robot.get().shooter.setIdle()),
                 waitFor(200),
                 run(() -> robot.intake.closeLatch())
         );
@@ -86,7 +86,7 @@ public class Commandlet {
                     waitFor(transfer_delay)
                 ),
                 // turn off after doing everything
-                run(() -> Ashwing.get().shooter.setIdle()),
+                run(() -> org.firstinspires.ftc.teamcode.robot.get().shooter.setIdle()),
                 intakeSet(Intake.Mode.OFF),
                 run(() -> robot.intake.closeLatch())
         );
@@ -107,7 +107,7 @@ public class Commandlet {
                         waitFor(transfer_delay)
                 ),
                 // turn off after doing everything
-                run(() -> Ashwing.get().shooter.setIdle()),
+                run(() -> org.firstinspires.ftc.teamcode.robot.get().shooter.setIdle()),
                 intakeSet(Intake.Mode.OFF),
                 run(() -> robot.intake.closeLatch()),
                 run(() -> RobotConstants.IntakeTuning.INGEST_MOTOR_SPEED = 1)
