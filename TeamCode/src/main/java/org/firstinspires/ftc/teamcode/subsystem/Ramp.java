@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.subsystem;
 
-import static org.firstinspires.ftc.teamcode.RobotConstants.DescorerTuning.DEPLOY_POSITION;
-import static org.firstinspires.ftc.teamcode.RobotConstants.DescorerTuning.STORE_POSITION;
+import static org.firstinspires.ftc.teamcode.RobotConstants.RampPos.DOWNPOS;
+import static org.firstinspires.ftc.teamcode.RobotConstants.RampPos.UPPOS;
+import static org.firstinspires.ftc.teamcode.RobotConstants.RampPos.POLLENPOS;
+
 
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
@@ -12,8 +14,9 @@ public class Ramp extends SubsystemBase {
     private final SubsystemLooptimeAverager averager = new SubsystemLooptimeAverager();
 
     public enum Mode {
-        DEPLOY,
-        STORE
+        POLLEN,
+        STORE,
+        DOWN
     }
 
     public static Mode mode = Mode.STORE;
@@ -29,8 +32,8 @@ public class Ramp extends SubsystemBase {
     @Override
     public void periodic() {
         averager.mark();
-        double position = mode == Mode.DEPLOY ? DEPLOY_POSITION : STORE_POSITION;
-        robot robot = org.firstinspires.ftc.teamcode.robot.get();
+        double position = mode == Mode.DOWN ? POLLENPOS : UPPOS;
+        robot robot = robot.get();
         robot.rampLeft.set(position);
         robot.rampRight.set(position);
         robot.flightRecorder.addLine("<b>Descorer</b>");
