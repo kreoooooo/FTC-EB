@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystem;
 
-import static org.firstinspires.ftc.teamcode.RobotConstants.Aiming.*;
+
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
